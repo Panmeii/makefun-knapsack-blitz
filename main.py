@@ -141,18 +141,22 @@ def main():
     t = nums[pos]
     pos += 1
     answers = []
+    totals = []
     for _ in range(t):
         n_in = nums[pos]
         W = nums[pos + 1]
         pos += 2
         items = []
+        total_v = 0
         for _ in range(n_in):
             w = nums[pos]
             v = nums[pos + 1]
             pos += 2
             if w <= W and v > 0:
                 items.append((w, v))
+                total_v += v
         answers.append(str(solve_case(items, W)))
+        totals.append(total_v)
 
     os.makedirs(out_dir, exist_ok=True)
     stem = names[0][:-3]
@@ -160,6 +164,21 @@ def main():
     with open(out_path, "w") as fh:
         fh.write("\n".join(answers))
         fh.write("\n")
+
+    # Output verification: re-read what was written and confirm it is
+    # exactly T lines, each a non-negative integer no larger than that
+    # case's total usable value — a truncated or garbled write must fail
+    # loudly instead of shipping a wrong-looking answer file.
+    with open(out_path, "rb") as fh:
+        lines = fh.read().split()
+    if len(lines) != t:
+        raise SystemExit(f"output check: {len(lines)} lines, expected {t}")
+    for line, total_v in zip(lines, totals):
+        value = int(line)
+        if value < 0 or value > total_v:
+            raise SystemExit(
+                f"output check: answer {value} outside 0..{total_v}")
+
 
 
 if __name__ == "__main__":
